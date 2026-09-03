@@ -1,0 +1,138 @@
+{
+  "event": {
+    "id": "yanyuan-2026",
+    "title": "燕园逐迹·社启新章",
+    "subtitle": "2026 社会学系迎新定向越野",
+    "location": "北京大学本部·未名湖一带",
+    "start_at": "2026-09-06T09:00:00+08:00",
+    "end_at": "2026-09-06T12:00:00+08:00",
+    "timezone": "Asia/Shanghai",
+    "testing_mode": false,
+    "gate_default": "setup",
+    "wrong_answer_cooldown_seconds": 15,
+    "photo_review_target_seconds": 120,
+    "photo_retention_days": 7
+  },
+  "security": {
+    "qr_secret": "REPLACE_WITH_A_RANDOM_SECRET",
+    "admin_password": "REPLACE_WITH_A_STRONG_PASSWORD",
+    "session_ttl_hours": 12,
+    "max_login_attempts": 8
+  },
+  "testing": {
+    "access_code": "REPLACE_TEST_CHANNEL_CODE",
+    "team_codes": []
+  },
+  "staff_roles": [
+    {"id": "review", "kind": "reviewer", "label": "合照审核", "code": "REPLACE_REVIEW_CODE"}
+  ],
+  "npc_identity": {
+    "clothing": "系衫",
+    "player_phrase": "这里有社会吗？",
+    "npc_reply": "有人就有！"
+  },
+  "checkpoints": [
+    {
+      "id": "M1",
+      "kind": "mandatory",
+      "title": "必过点一",
+      "location_hint": "填写只用于引导观察、不会泄题的位置提示。",
+      "prompt": "填写观察题题面。",
+      "points": 2,
+      "answer": {"mode": "aliases", "values": ["REPLACE_M1_ANSWER", "REPLACE_M1_ALIAS"]},
+      "story": "填写第一段剧情。"
+    },
+    {
+      "id": "M2",
+      "kind": "mandatory",
+      "title": "必过点二",
+      "location_hint": "填写位置提示。",
+      "prompt": "填写观察题题面。",
+      "points": 2,
+      "answer": {"mode": "aliases", "values": ["REPLACE_M2_ANSWER"]},
+      "story": "填写第二段剧情。"
+    },
+    {
+      "id": "M3",
+      "kind": "mandatory",
+      "title": "必过点三",
+      "location_hint": "填写位置提示。",
+      "prompt": "填写观察题题面。",
+      "points": 2,
+      "answer": {"mode": "contains_all", "values": ["REPLACE_PART_A", "REPLACE_PART_B", "REPLACE_PART_C|REPLACE_PART_C_ALIAS"]},
+      "story": "填写第三段剧情。"
+    },
+    {
+      "id": "M4",
+      "kind": "mandatory",
+      "title": "必过点四",
+      "location_hint": "填写位置提示。",
+      "prompt": "填写观察题题面。",
+      "points": 2,
+      "answer": {"mode": "aliases", "values": ["REPLACE_M4_ANSWER"]},
+      "story": "填写第四段剧情。"
+    },
+    {
+      "id": "M5",
+      "kind": "mandatory",
+      "title": "必过点五",
+      "location_hint": "填写位置提示。",
+      "prompt": "填写观察题题面。",
+      "points": 2,
+      "answer": {"mode": "aliases", "values": ["REPLACE_M5_ANSWER"]},
+      "story": "填写第五段剧情。"
+    },
+    {
+      "id": "M6",
+      "kind": "mandatory",
+      "title": "必过点六",
+      "location_hint": "填写位置提示。",
+      "prompt": "填写观察题题面。",
+      "points": 2,
+      "answer": {"mode": "aliases", "values": ["REPLACE_M6_ANSWER"]},
+      "story": "填写第六段剧情。"
+    },
+    {
+      "id": "H1",
+      "kind": "hidden",
+      "title": "隐藏点一",
+      "location_hint": "填写位置提示。",
+      "prompt": "填写观察题题面。",
+      "points": 3,
+      "answer": {"mode": "aliases", "values": ["REPLACE_H1_ANSWER"]}
+    },
+    {
+      "id": "H2",
+      "kind": "hidden",
+      "title": "隐藏点二",
+      "location_hint": "填写位置提示。",
+      "prompt": "填写观察题题面。",
+      "points": 3,
+      "answer": {"mode": "aliases", "values": ["REPLACE_H2_ANSWER"]}
+    },
+    {
+      "id": "H3",
+      "kind": "hidden",
+      "title": "隐藏点三",
+      "location_hint": "填写位置提示。",
+      "prompt": "填写观察题题面。",
+      "points": 3,
+      "answer": {"mode": "aliases", "values": ["REPLACE_H3_ANSWER"]}
+    }
+  ],
+  "activities": [
+    {"id": "G1", "kind": "game", "title": "游戏一", "location": "填写地点", "success_label": "填写2分标准", "points_success": 2, "points_fallback": 1},
+    {"id": "G2", "kind": "game", "title": "游戏二", "location": "填写地点", "success_label": "填写2分标准", "points_success": 2, "points_fallback": 1},
+    {"id": "G3", "kind": "game", "title": "游戏三", "location": "填写地点", "success_label": "填写2分标准", "points_success": 2, "points_fallback": 1},
+    {"id": "N1", "kind": "npc", "title": "NPC任务一", "location": "填写活动范围", "success_label": "填写2分标准", "points_success": 2, "points_fallback": 1},
+    {"id": "N2", "kind": "npc", "title": "NPC任务二", "location": "填写活动范围", "success_label": "填写2分标准", "points_success": 2, "points_fallback": 1},
+    {"id": "N3", "kind": "npc", "title": "NPC任务三", "location": "填写活动范围", "success_label": "填写2分标准", "points_success": 2, "points_fallback": 1}
+  ],
+  "story": {
+    "correct_order": ["M1", "M2", "M3", "M4", "M5", "M6"],
+    "order_points": 2,
+    "easter_answer": ["REPLACE_EASTER_ANSWER", "REPLACE_EASTER_ALIAS"],
+    "easter_points": 1
+  },
+  "review_reasons": ["点位无法辨认", "成员不完整", "画面模糊或过暗", "疑似重复或旧照片", "其他"]
+}

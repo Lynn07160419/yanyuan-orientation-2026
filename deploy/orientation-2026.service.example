@@ -1,0 +1,24 @@
+[Unit]
+Description=2026 Yanyuan Orientation Game
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=orientation
+Group=orientation
+WorkingDirectory=/srv/orientation-2026
+EnvironmentFile=/etc/orientation-2026.env
+ExecStart=/srv/orientation-2026/.venv/bin/gunicorn --workers 2 --threads 4 --worker-class gthread --timeout 60 --bind 127.0.0.1:8016 app:app
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/orientation-2026/data
+
+[Install]
+WantedBy=multi-user.target
+

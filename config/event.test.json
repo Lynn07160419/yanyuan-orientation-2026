@@ -1,0 +1,174 @@
+{
+  "event": {
+    "id": "yanyuan-2026",
+    "title": "燕园逐迹·社启新章",
+    "subtitle": "2026 社会学系迎新定向越野",
+    "location": "北京大学本部·未名湖一带",
+    "start_at": "2026-09-06T09:00:00+08:00",
+    "end_at": "2026-09-06T12:00:00+08:00",
+    "timezone": "Asia/Shanghai",
+    "testing_mode": true,
+    "gate_default": "open",
+    "wrong_answer_cooldown_seconds": 15,
+    "photo_review_target_seconds": 120,
+    "photo_retention_days": 7
+  },
+  "security": {
+    "qr_secret": "pytest-qr-secret",
+    "admin_password": "pytest-admin",
+    "session_ttl_hours": 12,
+    "max_login_attempts": 8
+  },
+  "testing": {
+    "access_code": "pytest-tester-code",
+    "team_codes": ["Y01", "Y02", "Y03"]
+  },
+  "staff_roles": [
+    {"id": "review", "kind": "reviewer", "label": "合照审核", "code": "pytest-reviewer-code"}
+  ],
+  "npc_identity": {
+    "clothing": "系衫",
+    "player_phrase": "这里有社会吗？",
+    "npc_reply": "有人就有！"
+  },
+  "checkpoints": [
+    {
+      "id": "M1",
+      "kind": "mandatory",
+      "title": "遥感楼",
+      "location_hint": "面向大门，观察大门左侧悬挂的两块牌。",
+      "prompt": "从上往下第二块牌的第一行写着什么？",
+      "points": 2,
+      "answer": {"mode": "aliases", "values": ["测试答案甲", "甲号密语"]},
+      "story": "北望烟峦叠翠，红墙隐于浓荫深处，小羊社羲缓步穿行于燕园的青石板径。湖畔书声随风漫过林梢，松影倏忽掠过石隙，博雅塔的倒影沉于未名湖水波之间。草木含香，风物温润，初临此地的惶惑渐渐消散，唯有满心新奇，静静凝望这片文脉绵长的土地。"
+    },
+    {
+      "id": "M2",
+      "kind": "mandatory",
+      "title": "慈济寺",
+      "location_hint": "阅读花神庙附近的慈济寺简介。",
+      "prompt": "慈济寺的原址是哪座园林？",
+      "images": [{
+        "src": "/static/assets/questions/m2-ciji-temple-original.jpg",
+        "alt": "慈济寺山门的正面照片",
+        "caption": "地点示意图 · 点击查看大图",
+        "fit": "contain"
+      }],
+      "points": 2,
+      "answer": {"mode": "aliases", "values": ["测试答案乙"]},
+      "story": "大片人潮随着下课铃声的响起出现在道路上，社羲跟着人流前往农园吃饭。堂内人声熙攘，社羲选择了农园的招牌木桶饭，大快朵颐了一番。周遭有同学闲谈笑语，社羲逐渐褪去初来的局促，在寻常烟火里，感受燕园独有的包容与热烈。"
+    },
+    {
+      "id": "M3",
+      "kind": "mandatory",
+      "title": "石雕五供",
+      "location_hint": "找到成组陈列的石雕五供，观察简介与构成。",
+      "prompt": "石雕五供由哪四类器物构成？",
+      "images": [{
+        "src": "/static/assets/questions/m3-stone-five-offerings-original.jpg",
+        "alt": "石雕五供中的石雕器物照片",
+        "caption": "地点示意图 · 点击查看大图",
+        "fit": "contain"
+      }],
+      "points": 2,
+      "answer": {"mode": "contains_all", "values": ["部件甲", "部件乙", "部件丙|部件叁", "部件丁"]},
+      "story": "社论闲谈随风入耳，饱腹后的小羊解锁单车，沿湖岸徐行。静园草坪上，几个同学围坐着聊天，你说你的田野观察，我谈我的理论框架，话茬一接上就停不下来。社羲在旁边站了会儿，静静听着，临走时瞥见脚边一片银杏叶，顺手捡起来夹进了书里。"
+    },
+    {
+      "id": "M4",
+      "kind": "mandatory",
+      "title": "翻尾石鱼",
+      "location_hint": "在未名湖畔寻找翻尾石鱼并阅读相关介绍。",
+      "prompt": "买下翻尾石鱼并送给北大的人是谁？",
+      "images": [{
+        "src": "/static/assets/questions/m4-stone-fish-original.jpg",
+        "alt": "未名湖畔翻尾石鱼的照片",
+        "caption": "地点示意图 · 点击查看大图",
+        "fit": "contain"
+      }],
+      "points": 2,
+      "answer": {"mode": "aliases", "values": ["测试答案丁", "爱新觉罗测试"]},
+      "story": "系图书馆已经开放，社羲决定前往系楼，在图书的海洋中度过一下午。阅览室里光线正好，阳光斜斜地打在书脊上。社羲抽出一本《与社会学同游》，打开笔记本，边阅读边记录所思所想，偶尔停下来划个问号。离开时，他碰到从燕南食堂吃完饭的同学。"
+    },
+    {
+      "id": "M5",
+      "kind": "mandatory",
+      "title": "李大钊像",
+      "location_hint": "绕到雕像背面，阅读简介。",
+      "prompt": "这座雕像采用什么材质？",
+      "points": 2,
+      "answer": {"mode": "aliases", "values": ["测试答案戊"]},
+      "story": "很多。不过饭菜很美味，如果不介意等一会的话，你可以去试试。社羲从燕南吃完饭出来，晚风一吹，肩膀终于松下来。他拐进五四操场，跑道、篮球声和夕阳交叠在一起；风裹着草皮的气味扑过来，白天攒下的疲乏就这么被吹散了。"
+    },
+    {
+      "id": "M6",
+      "kind": "mandatory",
+      "title": "蔡元培像",
+      "location_hint": "站到手册示意图的拍摄位置，寻找身后的大牌子与简介。",
+      "prompt": "简介说明此物当为哪个园的遗物？",
+      "images": [{
+        "src": "/static/assets/questions/m6-cai-yuanpei-clue-original.jpg",
+        "alt": "蔡元培像点位附近的示意拍摄位置",
+        "caption": "请站到图示位置，再观察身后的牌子 · 点击查看大图",
+        "fit": "contain"
+      }],
+      "points": 2,
+      "answer": {"mode": "aliases", "values": ["测试答案己"]},
+      "story": "好景落于归途，暮色浸染燕园，社羲准备回宿舍休息。路灯一盏接一盏亮起来，他想起中午的农园木桶饭、去图书馆路上碰到的白猫和五四操场的晚风。他觉得这一天没什么大事，但每一件小事都刚刚好。"
+    },
+    {
+      "id": "H1",
+      "kind": "hidden",
+      "title": "友谊常青",
+      "location_hint": "找到写有“北大清华，友谊常青”的石头。",
+      "prompt": "石碑右下角的日期是什么？",
+      "points": 3,
+      "answer": {"mode": "aliases", "values": ["2026年9月", "2026.9", "2026-9", "2026/9"]}
+    },
+    {
+      "id": "H2",
+      "kind": "hidden",
+      "title": "石雕斜对面",
+      "location_hint": "在手册照片所示石雕的斜对面寻找著名文物及其文创。",
+      "prompt": "博雅塔下文创车里，以该文物为原型的文创雪糕售价多少？",
+      "images": [{
+        "src": "/static/assets/questions/h2-stone-sculptures-original.jpg",
+        "alt": "一组成排石雕的地点线索照片",
+        "caption": "从这组石雕寻找斜对面的文物 · 点击查看大图",
+        "fit": "contain"
+      }],
+      "points": 3,
+      "answer": {"mode": "aliases", "values": ["99", "99元", "九十九元", "九十九"]}
+    },
+    {
+      "id": "H3",
+      "kind": "hidden",
+      "title": "湖心岛的树",
+      "location_hint": "在湖心岛找到手册照片的拍摄地，再看照片背面的挂牌树木。",
+      "prompt": "这棵树的名字是什么？",
+      "images": [{
+        "src": "/static/assets/questions/h3-lake-island-clue-original.jpg",
+        "alt": "湖心岛树木与建筑檐角的拍摄地线索照片",
+        "caption": "找到照片拍摄地，再看镜头背面的挂牌树木 · 点击查看大图",
+        "fit": "contain"
+      }],
+      "points": 3,
+      "answer": {"mode": "aliases", "values": ["测试树", "测试树木"]}
+    }
+  ],
+  "activities": [
+    {"id": "G1", "kind": "game", "title": "谐音梗", "location": "遥感楼下", "success_label": "答对8题及以上", "points_success": 2, "points_fallback": 1},
+    {"id": "G2", "kind": "game", "title": "你画我猜猜成语", "location": "第一体育馆“不言壁”旁", "success_label": "3分钟内猜对2个及以上", "points_success": 2, "points_fallback": 1},
+    {"id": "G3", "kind": "game", "title": "燕园知识知多少", "location": "蔡元培像附近", "success_label": "答对5题及以上", "points_success": 2, "points_fallback": 1},
+    {"id": "N1", "kind": "npc", "title": "社会学知识问答", "location": "斯诺墓附近", "success_label": "30秒内选出6位相关人物", "points_success": 2, "points_fallback": 1},
+    {"id": "N2", "kind": "npc", "title": "按指定动作拍照", "location": "花神庙附近", "success_label": "全队完成指定姿势并坚持3秒", "points_success": 2, "points_fallback": 1},
+    {"id": "N3", "kind": "npc", "title": "做相反动作", "location": "通往湖心岛的石桥附近", "success_label": "全员迅速做出正确相反动作", "points_success": 2, "points_fallback": 1}
+  ],
+  "story": {
+    "correct_order": ["M1", "M2", "M3", "M4", "M5", "M6"],
+    "order_points": 2,
+    "easter_answer": ["测试彩蛋", "测试彩蛋答案"],
+    "easter_points": 1
+  },
+  "review_reasons": ["点位无法辨认", "成员不完整", "画面模糊或过暗", "疑似重复或旧照片", "其他"]
+}

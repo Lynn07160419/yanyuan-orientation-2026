@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily orientation photo retention check
+
+[Timer]
+OnCalendar=*-*-* 12:30:00 Asia/Shanghai
+Persistent=true
+Unit=orientation-photo-cleanup.service
+
+[Install]
+WantedBy=timers.target
+

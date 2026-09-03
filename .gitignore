@@ -1,0 +1,19 @@
+.DS_Store
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# 私有活动配置、报名数据与运行时数据不得进入仓库。
+config/event.local.json
+config/event.production*.json
+题目正确答案与容错答案.md
+data/
+测试二维码/
+交付包/
+燕园逐迹_迎新定向活动_最终分组名单_硕士同组版.xlsx
+26新生定向越野活动策划案-最新版.docx
+26玩家手册+盖章册-待修改.docx
+*.log
+*.pid

@@ -1,0 +1,12 @@
+[Unit]
+Description=Hourly backup during the orientation event period
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+RandomizedDelaySec=120
+Unit=orientation-backup.service
+
+[Install]
+WantedBy=timers.target
+
