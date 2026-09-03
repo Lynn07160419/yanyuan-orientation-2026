@@ -129,7 +129,7 @@
     {"id": "N3", "kind": "npc", "title": "NPC任务三", "location": "填写活动范围", "success_label": "填写2分标准", "points_success": 2, "points_fallback": 1}
   ],
   "story": {
-    "correct_order": ["M1", "M2", "M3", "M4", "M5", "M6"],
+    "correct_order": ["M1","M2","M3","M5","M4","M6"],
     "order_points": 2,
     "easter_answer": ["REPLACE_EASTER_ANSWER", "REPLACE_EASTER_ALIAS"],
     "easter_points": 1

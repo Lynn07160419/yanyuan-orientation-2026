@@ -165,7 +165,7 @@
     {"id": "N3", "kind": "npc", "title": "做相反动作", "location": "通往湖心岛的石桥附近", "success_label": "全员迅速做出正确相反动作", "points_success": 2, "points_fallback": 1}
   ],
   "story": {
-    "correct_order": ["M1", "M2", "M3", "M4", "M5", "M6"],
+    "correct_order": ["M1","M2","M3","M5","M4","M6"],
     "order_points": 2,
     "easter_answer": ["测试彩蛋", "测试彩蛋答案"],
     "easter_points": 1
