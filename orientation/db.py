@@ -212,6 +212,8 @@ def init_db(settings: Settings) -> None:
         defaults = {
             "event_gate": settings.event.get("gate_default", "setup"),
             "results_published": "0",
+            "field_test_team_code": "",
+            "field_test_until": "0",
         }
         for key, value in defaults.items():
             con.execute(

@@ -36,6 +36,7 @@ from .game import (
     backfill_checkpoint_score,
     confirmed_score,
     correct_activity_score,
+    field_test_window,
     finish_blockers,
     finish_run,
     ranking,
@@ -974,6 +975,135 @@ def create_app(test_config: dict | None = None) -> Flask:
             return {"ok": True, "gate": gate}
 
         return jsonify(idempotent(row, "admin.gate", action))
+
+    @app.post("/api/admin/field-test-window")
+    def admin_set_field_test_window():
+        row = session_row({"admin"}, csrf=True)
+        data = body()
+        enabled = data.get("enabled") is not False
+        team_code = str(data.get("team_code") or "").strip().upper()
+        if enabled:
+            if not TEAM_CODE_RE.fullmatch(team_code):
+                raise GameError("请选择有效的测试队伍。")
+            try:
+                duration_minutes = int(data.get("duration_minutes", 30))
+            except (TypeError, ValueError):
+                raise GameError("测试窗口时长无效。")
+            if duration_minutes not in {15, 30, 60, 120}:
+                raise GameError("测试窗口只能开启15、30、60或120分钟。")
+        else:
+            duration_minutes = 0
+
+        def action(con: sqlite3.Connection, _op_id: str):
+            previous = field_test_window(con)
+            if enabled:
+                team = con.execute(
+                    "SELECT id, team_code FROM teams WHERE team_code = ?", (team_code,)
+                ).fetchone()
+                if not team:
+                    raise GameError("没有找到这支测试队伍，请先导入测试名单。", 404)
+                until = time.time() + duration_minutes * 60
+                set_meta(con, "field_test_team_code", team_code)
+                set_meta(con, "field_test_until", str(until))
+                audit(
+                    con,
+                    "admin",
+                    row["actor_id"],
+                    "field_test_window_open",
+                    "team",
+                    str(team["id"]),
+                    {"team_code": team_code, "duration_minutes": duration_minutes, "until": until},
+                )
+                return {
+                    "ok": True,
+                    "field_test": field_test_window(con),
+                    "message": f"{team_code} 的现场测试窗口已开启 {duration_minutes} 分钟。",
+                }
+            set_meta(con, "field_test_until", "0")
+            audit(
+                con,
+                "admin",
+                row["actor_id"],
+                "field_test_window_close",
+                "event",
+                settings.event["id"],
+                {"team_code": previous["team_code"]},
+            )
+            return {
+                "ok": True,
+                "field_test": field_test_window(con),
+                "message": "现场测试窗口已关闭，正式活动时段规则已恢复。",
+            }
+
+        return jsonify(idempotent(row, "admin.field-test-window", action))
+
+    @app.post("/api/admin/field-test-reset")
+    def admin_reset_field_test_team():
+        row = session_row({"admin"}, csrf=True)
+        data = body()
+        team_code = str(data.get("team_code") or "").strip().upper()
+        if not TEAM_CODE_RE.fullmatch(team_code):
+            raise GameError("请选择有效的测试队伍。")
+
+        def action(con: sqlite3.Connection, _op_id: str):
+            configured_code = get_meta(con, "field_test_team_code", "").strip().upper()
+            if team_code != configured_code:
+                raise GameError("只能清空当前测试窗口所绑定的队伍。", 409)
+            team = con.execute(
+                "SELECT id FROM teams WHERE team_code = ?", (team_code,)
+            ).fetchone()
+            if not team:
+                raise GameError("没有找到这支测试队伍。", 404)
+            team_id = int(team["id"])
+            photo_names = [
+                item["storage_name"]
+                for item in con.execute(
+                    "SELECT storage_name FROM photo_submissions WHERE team_id = ?",
+                    (team_id,),
+                ).fetchall()
+            ]
+            for table in (
+                "photo_submissions",
+                "checkpoint_attempts",
+                "activity_results",
+                "activity_todos",
+                "story_results",
+                "score_adjustments",
+                "photo_consents",
+                "team_runs",
+            ):
+                con.execute(f"DELETE FROM {table} WHERE team_id = ?", (team_id,))
+            con.execute(
+                "DELETE FROM sessions WHERE actor_type = 'team' AND actor_id = ?",
+                (str(team_id),),
+            )
+            con.execute(
+                "DELETE FROM operations WHERE actor_key = ?", (f"team:{team_id}",)
+            )
+            now = time.time()
+            con.execute(
+                "INSERT INTO team_runs(team_id, status, updated_at) VALUES (?, 'ready', ?)",
+                (team_id, now),
+            )
+            audit(
+                con,
+                "admin",
+                row["actor_id"],
+                "field_test_team_reset",
+                "team",
+                str(team_id),
+                {"team_code": team_code, "photo_count": len(photo_names)},
+            )
+            return {
+                "ok": True,
+                "message": f"{team_code} 已恢复为尚未起跑，作答、照片、剧情、待办和积分均已清空。",
+                "photo_storage_names": photo_names,
+            }
+
+        result = idempotent(row, f"admin.field-test-reset:{team_code}", action)
+        for storage_name in result.pop("photo_storage_names", []):
+            delete_photo_file(settings, storage_name)
+        return jsonify(result)
 
     @app.post("/api/admin/results/publish")
     def admin_publish_results():

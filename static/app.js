@@ -846,6 +846,14 @@ function startClock() {
       else if (run.finished_at || run.timed_out_at) target.textContent = formatDuration(run.duration_seconds);
       else target.textContent = formatDuration(serverNow - run.started_at);
     }
+    const fieldTestRemaining = document.querySelector("[data-field-test-until]");
+    if (fieldTestRemaining) {
+      const until = Number(fieldTestRemaining.dataset.fieldTestUntil || 0);
+      const remaining = Math.max(0, Math.ceil(until - serverNow));
+      fieldTestRemaining.textContent = remaining > 0
+        ? `剩余 ${formatDuration(remaining)}`
+        : "测试窗口已到期";
+    }
     updateCooldownControls(serverNow);
   };
   update();
@@ -855,6 +863,7 @@ function startClock() {
 function teamFingerprint(state) {
   return JSON.stringify({
     score: state.score,
+    fieldTest: [Boolean(state.field_test?.active), state.field_test?.until || null],
     run: [state.run.status, state.run.started_at, state.run.finished_at, state.run.timed_out_at],
     answerCooldownUntil: state.answer_cooldown?.until || null,
     checkpoints: state.checkpoints.map((item) => [
@@ -904,6 +913,11 @@ function reviewerAssignmentFingerprint() {
 function adminFingerprint(dashboard, queue = [], archive = [], reasons = model?.review_reasons || []) {
   return JSON.stringify({
     gate: dashboard.gate,
+    fieldTest: [
+      Boolean(dashboard.field_test?.active),
+      dashboard.field_test?.team_code || null,
+      dashboard.field_test?.until || null,
+    ],
     resultsPublished: dashboard.results_published,
     counts: [dashboard.team_count, dashboard.running_count, dashboard.finished_count, dashboard.pending_photos],
     ranking: dashboard.ranking.map((item) => [
@@ -1882,6 +1896,22 @@ function renderReadyState() {
   ]);
 }
 
+function fieldTestBanner() {
+  const test = teamState?.field_test;
+  if (!test?.active) return null;
+  return h("section", { class: "field-test-banner", role: "status" }, [
+    h("span", { class: "field-test-badge" }, "现场测试"),
+    h("div", {}, [
+      h("strong", {}, "当前记录属于测试流程"),
+      h("p", {}, "仅本队可在正式活动时段外操作；窗口关闭或到期后将恢复正式时段限制。"),
+    ]),
+    h("span", {
+      class: "field-test-remaining",
+      dataset: { fieldTestUntil: String(test.until || 0) },
+    }, `剩余 ${formatDuration(test.remaining_seconds || 0)}`),
+  ]);
+}
+
 function renderTeam({ animate = false, preserveScroll = true } = {}) {
   if (!teamState) return;
   const main = teamState.run.status === "ready"
@@ -1889,6 +1919,7 @@ function renderTeam({ animate = false, preserveScroll = true } = {}) {
     : ({ checkpoints: renderCheckpoints, story: renderStory, activities: renderActivities, finish: renderFinish })[activeTeamTab]();
   setView([
     headerBar("燕园逐迹", { showRules: teamState.run.status !== "ready" }),
+    fieldTestBanner(),
     alertCards(teamState.alerts),
     teamState.run.status !== "ready" ? summaryCard(teamState) : null,
     teamState.run.status !== "ready" ? globalAnswerCooldownNotice() : null,
@@ -2307,8 +2338,8 @@ function renderArchiveCandidates(items) {
 
 async function adminSimpleAction(path, payload, prefix, success) {
   try {
-    await api(path, { method: "POST", json: payload, operationId: operationId(prefix) });
-    showToast(success, "ok");
+    const result = await api(path, { method: "POST", json: payload, operationId: operationId(prefix) });
+    showToast(result.message || success, "ok");
     await refreshAdmin();
   } catch (error) { showToast(error.message, "error"); }
 }
@@ -2334,6 +2365,20 @@ function adminUploadForm(title, description, endpoint, accept = ".csv") {
 function renderAdmin({ animate = true, preserveScroll = false } = {}) {
   const data = model.admin;
   const gateLabels = { setup: "准备中", open: "已开放", locked: "已锁定" };
+  const fieldTest = data.field_test || {};
+  const fieldTestCode = h("select", { "aria-label": "测试队伍" }, [
+    h("option", { value: "" }, "选择测试队伍"),
+    ...data.ranking.map((item) => h("option", {
+      value: item.team_code,
+      selected: item.team_code === fieldTest.team_code,
+    }, `${item.team_code} · ${item.team_name}`)),
+  ]);
+  const fieldTestDuration = h("select", { "aria-label": "测试窗口时长" }, [
+    h("option", { value: "15" }, "15 分钟"),
+    h("option", { value: "30", selected: true }, "30 分钟"),
+    h("option", { value: "60" }, "60 分钟"),
+    h("option", { value: "120" }, "120 分钟"),
+  ]);
   const adjustCode = h("input", { placeholder: "队伍码" });
   const adjustPoints = h("input", { type: "number", min: -36, max: 36, placeholder: "+1 / -1" });
   const adjustReason = h("input", { placeholder: "纸质记录或调整原因" });
@@ -2382,6 +2427,53 @@ function renderAdmin({ animate = true, preserveScroll = false } = {}) {
         h("button", { class: "primary-small brass", type: "button", onclick: () => adminSimpleAction("/api/admin/results/publish", { published: !data.results_published }, "publish", data.results_published ? "已撤下公开榜单。" : "赛后榜单已发布。") }, data.results_published ? "撤下榜单" : "发布榜单"),
         h("a", { class: "secondary-btn", href: "/api/admin/results.csv" }, "导出成绩 CSV"),
       ])]),
+    ]),
+    h("section", { class: `field-test-admin ${fieldTest.active ? "active" : ""}` }, [
+      h("div", { class: "field-test-admin-copy" }, [
+        h("p", { class: "eyebrow" }, "FIELD TEST"),
+        h("h2", {}, fieldTest.active ? "现场测试窗口已开启" : "现场测试窗口"),
+        h("p", {}, fieldTest.active
+          ? `${fieldTest.team_code} 可在正式活动时段外完成全流程；预计于 ${formatTime(fieldTest.until, true)} 自动关闭。`
+          : "临时放行一支测试队，不改变正式活动时间，也不放行其他队伍。"),
+      ]),
+      h("div", { class: "field-test-admin-controls" }, [
+        fieldTestCode,
+        fieldTestDuration,
+        h("button", {
+          class: "primary-small",
+          type: "button",
+          onclick: () => adminSimpleAction("/api/admin/field-test-window", {
+            enabled: true,
+            team_code: fieldTestCode.value,
+            duration_minutes: Number(fieldTestDuration.value),
+          }, "field-test-open", "现场测试窗口已开启。"),
+        }, fieldTest.active ? "续开测试窗口" : "开启测试窗口"),
+        h("button", {
+          class: "secondary-btn",
+          type: "button",
+          disabled: !fieldTest.active,
+          onclick: () => adminSimpleAction("/api/admin/field-test-window", {
+            enabled: false,
+          }, "field-test-close", "现场测试窗口已关闭。"),
+        }, "立即关闭"),
+        h("button", {
+          class: "secondary-btn danger",
+          type: "button",
+          disabled: !fieldTest.team_code,
+          onclick: async () => {
+            const code = fieldTestCode.value || fieldTest.team_code;
+            const accepted = await confirmInApp({
+              title: `清空 ${code} 的测试记录？`,
+              message: "该队将恢复为尚未起跑；作答、照片、剧情、待办、积分与队长登录会话都会清空。操作会保留审计记录。",
+              confirmLabel: "确认清空",
+              danger: true,
+            });
+            if (accepted) await adminSimpleAction("/api/admin/field-test-reset", {
+              team_code: code,
+            }, "field-test-reset", `${code} 已恢复为尚未起跑。`);
+          },
+        }, "清空本队测试记录"),
+      ]),
     ]),
     h("section", { class: "qr-print-grid" }, [
       h("article", {}, [h("p", { class: "eyebrow" }, "集合点"), h("h2", {}, "起点二维码"), h("img", { src: "/api/admin/event-qr/start.png", alt: "起点二维码" }), h("button", { class: "text-btn", type: "button", onclick: () => window.print() }, "打印二维码")]),

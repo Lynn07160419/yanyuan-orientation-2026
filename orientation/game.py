@@ -154,7 +154,44 @@ def get_or_create_run(con: sqlite3.Connection, team_id: int) -> sqlite3.Row:
     return con.execute("SELECT * FROM team_runs WHERE team_id = ?", (team_id,)).fetchone()
 
 
-def event_open_for_actions(con: sqlite3.Connection, settings: Settings) -> bool:
+def field_test_window(
+    con: sqlite3.Connection,
+    team_id: int | None = None,
+    current: float | None = None,
+) -> dict[str, Any]:
+    """Return the short-lived field-test access state.
+
+    The window is stored in private runtime metadata.  It never changes the
+    public event schedule and only authorizes the exact team selected by an
+    administrator.
+    """
+    now = now_ts() if current is None else current
+    team_code = get_meta(con, "field_test_team_code", "").strip().upper()
+    try:
+        until = float(get_meta(con, "field_test_until", "0") or 0)
+    except (TypeError, ValueError):
+        until = 0.0
+    active = bool(team_code) and until > now
+    if team_id is not None:
+        team = con.execute(
+            "SELECT team_code FROM teams WHERE id = ?", (team_id,)
+        ).fetchone()
+        active = bool(active and team and team["team_code"] == team_code)
+    return {
+        "active": active,
+        "team_code": team_code or None,
+        "until": until if until > 0 else None,
+        "remaining_seconds": max(0, int(until - now + 0.999)) if active else 0,
+    }
+
+
+def event_open_for_actions(
+    con: sqlite3.Connection,
+    settings: Settings,
+    team_id: int | None = None,
+) -> bool:
+    if team_id is not None and field_test_window(con, team_id)["active"]:
+        return True
     if settings.event.get("testing_mode"):
         return get_meta(con, "event_gate", "open") in {"open", "running"}
     current = datetime.now(settings.start_at.tzinfo)
@@ -168,7 +205,7 @@ def require_running(con: sqlite3.Connection, settings: Settings, team_id: int) -
     run = get_or_create_run(con, team_id)
     if run["status"] != "running":
         raise GameError("请先在集合点扫描起点二维码开始比赛。", 409)
-    if not event_open_for_actions(con, settings):
+    if not event_open_for_actions(con, settings, team_id):
         raise GameError("活动当前未开放提交，请联系总控。", 409)
     return run
 
@@ -200,11 +237,18 @@ def confirmed_score(con: sqlite3.Connection, team_id: int) -> int:
     return int(checkpoint + activity + story + adjustment)
 
 
-def _duration_seconds(settings: Settings, run: sqlite3.Row, current: float) -> int | None:
+def _duration_seconds(
+    con: sqlite3.Connection,
+    settings: Settings,
+    run: sqlite3.Row,
+    current: float,
+) -> int | None:
     if not run["started_at"]:
         return None
     end = run["finished_at"] or run["timed_out_at"] or current
-    if not settings.event.get("testing_mode"):
+    if not settings.event.get("testing_mode") and not field_test_window(
+        con, int(run["team_id"]), current
+    )["active"]:
         end = min(end, settings.end_at.timestamp())
     return max(0, int(end - run["started_at"]))
 
@@ -215,6 +259,7 @@ def _apply_cutoff(
     if (
         run["status"] == "running"
         and not settings.event.get("testing_mode")
+        and not field_test_window(con, int(run["team_id"]), current)["active"]
         and current >= settings.end_at.timestamp()
     ):
         con.execute(
@@ -455,6 +500,7 @@ def team_state(con: sqlite3.Connection, settings: Settings, team_id: int, base_u
     )
 
     blockers = finish_blockers(con, settings, team_id)
+    test_window = field_test_window(con, team_id, current)
     results_published = get_meta(con, "results_published", "0") == "1"
     personal_result = None
     if results_published:
@@ -466,6 +512,11 @@ def team_state(con: sqlite3.Connection, settings: Settings, team_id: int, base_u
         "server_time": current,
         "event": public_event(settings),
         "gate": get_meta(con, "event_gate", settings.event.get("gate_default", "setup")),
+        "field_test": {
+            "active": test_window["active"],
+            "until": test_window["until"] if test_window["active"] else None,
+            "remaining_seconds": test_window["remaining_seconds"],
+        },
         "team": {
             "code": team["team_code"],
             "name": team["name"],
@@ -476,7 +527,7 @@ def team_state(con: sqlite3.Connection, settings: Settings, team_id: int, base_u
             "started_at": run["started_at"],
             "finished_at": run["finished_at"],
             "timed_out_at": run["timed_out_at"],
-            "duration_seconds": _duration_seconds(settings, run, current),
+            "duration_seconds": _duration_seconds(con, settings, run, current),
         },
         "score": confirmed_score(con, team_id),
         "max_score": 36,
@@ -490,7 +541,12 @@ def team_state(con: sqlite3.Connection, settings: Settings, team_id: int, base_u
             "cards": story_cards,
             **story_state,
         },
-        "finish": {"allowed": run["status"] == "running" and not blockers, "blockers": blockers},
+        "finish": {
+            "allowed": run["status"] == "running"
+            and not blockers
+            and event_open_for_actions(con, settings, team_id),
+            "blockers": blockers,
+        },
         "alerts": rejected_alerts,
         "results_published": results_published,
         "personal_result": personal_result,
@@ -504,7 +560,7 @@ def ranking(con: sqlite3.Connection, settings: Settings) -> list[dict[str, Any]]
         run = get_or_create_run(con, team["id"])
         run = _apply_cutoff(con, settings, run, current)
         score = confirmed_score(con, team["id"])
-        duration = _duration_seconds(settings, run, current)
+        duration = _duration_seconds(con, settings, run, current)
         finished = run["status"] == "finished"
         rows.append(
             {
@@ -534,7 +590,7 @@ def ranking(con: sqlite3.Connection, settings: Settings) -> list[dict[str, Any]]
 def start_run(con: sqlite3.Connection, settings: Settings, team_id: int, token: str, operation_id: str) -> None:
     if not verify_signed_value(settings, "start", settings.event["id"], token):
         raise GameError("起点二维码无效，请扫描现场正式二维码。", 403)
-    if not event_open_for_actions(con, settings):
+    if not event_open_for_actions(con, settings, team_id):
         raise GameError("活动尚未开放起跑，请听从现场工作人员安排。", 409)
     run = get_or_create_run(con, team_id)
     if run["status"] == "finished":
@@ -570,8 +626,13 @@ def finish_run(
         return "timed_out"
     if run["status"] != "running":
         raise GameError("当前队伍不在比赛中。", 409)
-    if not settings.event.get("testing_mode") and now_ts() >= settings.end_at.timestamp():
-        now = now_ts()
+    current = now_ts()
+    if (
+        not settings.event.get("testing_mode")
+        and not field_test_window(con, team_id, current)["active"]
+        and current >= settings.end_at.timestamp()
+    ):
+        now = current
         con.execute(
             "UPDATE team_runs SET status = 'timed_out', timed_out_at = ?, updated_at = ? WHERE team_id = ?",
             (settings.end_at.timestamp(), now, team_id),
@@ -586,6 +647,8 @@ def finish_run(
             {"finish_scan_operation_id": operation_id},
         )
         return "timed_out"
+    if not event_open_for_actions(con, settings, team_id):
+        raise GameError("活动当前未开放停表，请联系总控。", 409)
     blockers = finish_blockers(con, settings, team_id)
     if blockers:
         raise GameError("还有项目没有处理完，暂时不能停表。", 409, {"blockers": blockers})
@@ -1047,6 +1110,7 @@ def reviewer_assignment(
 def admin_dashboard(con: sqlite3.Connection, settings: Settings) -> dict[str, Any]:
     board = ranking(con, settings)
     pending = review_queue(con, settings)
+    test_window = field_test_window(con)
     recent_audit = [
         {
             **dict(row),
@@ -1056,6 +1120,7 @@ def admin_dashboard(con: sqlite3.Connection, settings: Settings) -> dict[str, An
     ]
     return {
         "gate": get_meta(con, "event_gate", settings.event.get("gate_default", "setup")),
+        "field_test": test_window,
         "results_published": get_meta(con, "results_published", "0") == "1",
         "team_count": len(board),
         "running_count": sum(1 for row in board if row["status"] == "running"),
