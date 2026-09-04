@@ -3,9 +3,9 @@
     "id": "yanyuan-2026",
     "title": "燕园逐迹·社启新章",
     "subtitle": "2026 社会学系迎新定向越野",
-    "location": "北京大学本部·未名湖一带",
-    "start_at": "2026-09-06T09:00:00+08:00",
-    "end_at": "2026-09-06T12:00:00+08:00",
+    "location": "北京大学社会学系",
+    "start_at": "2026-09-05T09:00:00+08:00",
+    "end_at": "2026-09-05T12:00:00+08:00",
     "timezone": "Asia/Shanghai",
     "testing_mode": true,
     "gate_default": "open",
@@ -37,7 +37,7 @@
       "kind": "mandatory",
       "title": "遥感楼",
       "location_hint": "面向大门，观察大门左侧悬挂的两块牌。",
-      "prompt": "从上往下第二块牌的第一行写着什么？",
+      "prompt": "从上往下第二块牌的第一行的内容是什么？",
       "points": 2,
       "answer": {"mode": "aliases", "values": ["测试答案甲", "甲号密语"]},
       "story": "北望烟峦叠翠，红墙隐于浓荫深处，小羊社羲缓步穿行于燕园的青石板径。湖畔书声随风漫过林梢，松影倏忽掠过石隙，博雅塔的倒影沉于未名湖水波之间。草木含香，风物温润，初临此地的惶惑渐渐消散，唯有满心新奇，静静凝望这片文脉绵长的土地。"
@@ -50,7 +50,6 @@
       "prompt": "慈济寺的原址是哪座园林？",
       "images": [{
         "src": "/static/assets/questions/m2-ciji-temple-original.jpg",
-        "alt": "慈济寺山门的正面照片",
         "caption": "地点示意图 · 点击查看大图",
         "fit": "contain"
       }],
@@ -66,7 +65,6 @@
       "prompt": "石雕五供由哪四类器物构成？",
       "images": [{
         "src": "/static/assets/questions/m3-stone-five-offerings-original.jpg",
-        "alt": "石雕五供中的石雕器物照片",
         "caption": "地点示意图 · 点击查看大图",
         "fit": "contain"
       }],
@@ -82,7 +80,6 @@
       "prompt": "买下翻尾石鱼并送给北大的人是谁？",
       "images": [{
         "src": "/static/assets/questions/m4-stone-fish-original.jpg",
-        "alt": "未名湖畔翻尾石鱼的照片",
         "caption": "地点示意图 · 点击查看大图",
         "fit": "contain"
       }],
@@ -104,12 +101,11 @@
       "id": "M6",
       "kind": "mandatory",
       "title": "蔡元培像",
-      "location_hint": "站到手册示意图的拍摄位置，寻找身后的大牌子与简介。",
-      "prompt": "简介说明此物当为哪个园的遗物？",
+      "location_hint": "观察蔡元培像附近的文字",
+      "prompt": "该铜像由哪几级毕业生捐赠？",
       "images": [{
         "src": "/static/assets/questions/m6-cai-yuanpei-clue-original.jpg",
-        "alt": "蔡元培像点位附近的示意拍摄位置",
-        "caption": "请站到图示位置，再观察身后的牌子 · 点击查看大图",
+        "caption": "地点示意图 · 请查看大图",
         "fit": "contain"
       }],
       "points": 2,
@@ -119,7 +115,7 @@
     {
       "id": "H1",
       "kind": "hidden",
-      "title": "友谊常青",
+      "title": "友谊常青石",
       "location_hint": "找到写有“北大清华，友谊常青”的石头。",
       "prompt": "石碑右下角的日期是什么？",
       "points": 3,
@@ -130,11 +126,10 @@
       "kind": "hidden",
       "title": "石雕斜对面",
       "location_hint": "在手册照片所示石雕的斜对面寻找著名文物及其文创。",
-      "prompt": "博雅塔下文创车里，以该文物为原型的文创雪糕售价多少？",
+      "prompt": "博雅塔下文创车里，以该文物为原型的文创雪糕售价多少？（合照在文创车附近拍摄）",
       "images": [{
         "src": "/static/assets/questions/h2-stone-sculptures-original.jpg",
-        "alt": "一组成排石雕的地点线索照片",
-        "caption": "从这组石雕寻找斜对面的文物 · 点击查看大图",
+        "caption": "地点示意图 · 请查看大图",
         "fit": "contain"
       }],
       "points": 3,
@@ -143,13 +138,12 @@
     {
       "id": "H3",
       "kind": "hidden",
-      "title": "湖心岛的树",
-      "location_hint": "在湖心岛找到手册照片的拍摄地，再看照片背面的挂牌树木。",
+      "title": "湖心岛周边的树",
+      "location_hint": "在湖心岛周边找到照片所示的拍摄位置；站在该位置面向照片中的景物时，目标树就在身后。",
       "prompt": "这棵树的名字是什么？",
       "images": [{
         "src": "/static/assets/questions/h3-lake-island-clue-original.jpg",
-        "alt": "湖心岛树木与建筑檐角的拍摄地线索照片",
-        "caption": "找到照片拍摄地，再看镜头背面的挂牌树木 · 点击查看大图",
+        "caption": "地点示意图 · 请查看大图",
         "fit": "contain"
       }],
       "points": 3,
@@ -157,11 +151,11 @@
     }
   ],
   "activities": [
-    {"id": "G1", "kind": "game", "title": "谐音梗", "location": "遥感楼下", "success_label": "答对8题及以上", "points_success": 2, "points_fallback": 1},
-    {"id": "G2", "kind": "game", "title": "你画我猜猜成语", "location": "第一体育馆“不言壁”旁", "success_label": "3分钟内猜对2个及以上", "points_success": 2, "points_fallback": 1},
-    {"id": "G3", "kind": "game", "title": "燕园知识知多少", "location": "蔡元培像附近", "success_label": "答对5题及以上", "points_success": 2, "points_fallback": 1},
-    {"id": "N1", "kind": "npc", "title": "社会学知识问答", "location": "斯诺墓附近", "success_label": "30秒内选出6位相关人物", "points_success": 2, "points_fallback": 1},
-    {"id": "N2", "kind": "npc", "title": "按指定动作拍照", "location": "花神庙附近", "success_label": "全队完成指定姿势并坚持3秒", "points_success": 2, "points_fallback": 1},
+    {"id": "G1", "kind": "game", "title": "谐音梗", "location": "遥感楼下", "success_label": "", "points_success": 2, "points_fallback": 1},
+    {"id": "G2", "kind": "game", "title": "你画我猜猜成语", "location": "第一体育馆“不言壁”旁", "success_label": "", "points_success": 2, "points_fallback": 1},
+    {"id": "G3", "kind": "game", "title": "燕园知识知多少", "location": "蔡元培像附近", "success_label": "", "points_success": 2, "points_fallback": 1},
+    {"id": "N1", "kind": "npc", "title": "社会学知识问答", "location": "斯诺墓附近", "success_label": "", "points_success": 2, "points_fallback": 1},
+    {"id": "N2", "kind": "npc", "title": "按指定动作拍照", "location": "花神庙附近", "success_label": "", "points_success": 2, "points_fallback": 1},
     {"id": "N3", "kind": "npc", "title": "做相反动作", "location": "通往湖心岛的石桥附近", "success_label": "全员迅速做出正确相反动作", "points_success": 2, "points_fallback": 1}
   ],
   "story": {

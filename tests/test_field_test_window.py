@@ -59,10 +59,10 @@ def test_admin_window_only_allows_selected_team_outside_official_time(production
     admin_csrf = admin_login["session"]["csrf_token"]
 
     tester = production_app.test_client()
-    tester_login = login_team(tester, "2600000091", "13900000091")
+    tester_login = login_team(tester, "2600000091", "甲")
     tester_csrf = tester_login["session"]["csrf_token"]
     official = production_app.test_client()
-    official_login = login_team(official, "2600000092", "13900000092")
+    official_login = login_team(official, "2600000092", "甲")
     official_csrf = official_login["session"]["csrf_token"]
     start_token = sign_value(settings, "start", settings.event["id"])
 
@@ -137,7 +137,7 @@ def test_admin_can_reset_selected_test_team_without_touching_other_team(producti
     admin_login = login_admin(admin)
     admin_csrf = admin_login["session"]["csrf_token"]
     tester = production_app.test_client()
-    tester_login = login_team(tester, "2600000091", "13900000091")
+    tester_login = login_team(tester, "2600000091", "甲")
     tester_csrf = tester_login["session"]["csrf_token"]
 
     write_json(
@@ -245,14 +245,14 @@ def test_admin_can_reset_selected_test_team_without_touching_other_team(producti
         ).fetchone()[0] == 1
 
     assert tester.get("/api/team/state").status_code == 401
-    relogin = login_team(tester, "2600000091", "13900000091")
+    relogin = login_team(tester, "2600000091", "甲")
     assert relogin["team_state"]["run"]["status"] == "ready"
     assert relogin["team_state"]["score"] == 0
 
 
 def test_field_test_controls_require_admin(production_app):
     team = production_app.test_client()
-    login = login_team(team, "2600000091", "13900000091")
+    login = login_team(team, "2600000091", "甲")
     csrf = login["session"]["csrf_token"]
     denied = write_json(
         team,

@@ -24,7 +24,7 @@ const PLAYER_RULES_READ_SECONDS = 30;
 
 const PLAYER_WELCOME_PARAGRAPHS = [
   "欢迎来到社会学系迎新定向越野活动。",
-  "游戏开始前，请确保加入队伍群，并确认队长可以使用报名时填写的学号和手机号登录活动网页。比赛期间仍建议由队长统一提交，其他成员协助观察和提醒。",
+  "游戏开始前，请确保加入队伍群，并确认队长可以使用报名时填写的姓名和学号登录活动网页。比赛期间仍建议由队长统一提交，其他成员协助观察和提醒。",
 ];
 
 const PLAYER_GAME_RULES = [
@@ -67,7 +67,7 @@ const PLAYER_RULE_PAGES = [
   {
     eyebrow: "规则 · 01",
     title: "游戏规则",
-    lede: "起止计时、点位核验、照片审核与线下盖章",
+    lede: "",
     kind: "paragraphs",
     content: PLAYER_GAME_RULES,
   },
@@ -81,14 +81,14 @@ const PLAYER_RULE_PAGES = [
   {
     eyebrow: "规则 · 03",
     title: "结果评定",
-    lede: "先看完成状态，再看总分与用时",
+    lede: "",
     kind: "paragraphs",
     content: PLAYER_RESULT_RULES,
   },
   {
     eyebrow: "规则 · 04",
     title: "注意事项",
-    lede: "安全、公平、爱护校园",
+    lede: "",
     kind: "notices",
     content: PLAYER_NOTICE_RULES,
   },
@@ -310,8 +310,8 @@ function sectionHead(eyebrow, title, lede = "") {
 
 function footer() {
   return h("footer", { class: "page-footer" }, [
-    h("img", { src: "/static/assets/mascot-qunyang.webp", alt: "" }),
-    h("p", {}, "社会学系迎新定向 · 群学"),
+    h("img", { src: "/static/assets/mascot-qunyang-transparent.png", alt: "" }),
+    h("p", {}, "社会学系 丨 迎新定向"),
   ]);
 }
 
@@ -471,7 +471,7 @@ function renderRulesReader({ animate = true } = {}) {
         h("header", { class: "rules-reader-head" }, [
           h("p", { class: "eyebrow" }, page.eyebrow),
           h("h1", { id: "rules-reader-title" }, page.title),
-          h("p", {}, page.lede),
+          page.lede ? h("p", {}, page.lede) : null,
         ]),
         h("div", { class: "rules-reader-body" }, renderRulesPageBody(page)),
         h("nav", { class: "rules-pagination", "aria-label": "规则章节翻页" }, [
@@ -529,13 +529,13 @@ window.addEventListener("popstate", boot);
 function renderLogin(event, notice = "") {
   stopPolling();
   const message = h("p", { class: "form-message", role: "alert" }, notice);
+  const captainName = h("input", {
+    name: "captain_name", autocomplete: "name",
+    placeholder: "请输入队长姓名", maxLength: 32, required: true,
+  });
   const studentId = h("input", {
     name: "student_id", inputMode: "numeric", autocomplete: "username",
     placeholder: "请输入队长学号", maxLength: 20, required: true,
-  });
-  const phone = h("input", {
-    name: "phone", type: "tel", inputMode: "tel", autocomplete: "tel",
-    placeholder: "请输入报名手机号", maxLength: 20, required: true,
   });
   const submit = h("button", { class: "primary-btn", type: "submit" }, "进入队伍");
   const form = h("form", {
@@ -548,7 +548,7 @@ function renderLogin(event, notice = "") {
       try {
         model = await api("/api/team/login", {
           method: "POST",
-          json: { student_id: studentId.value, phone: phone.value },
+          json: { captain_name: captainName.value, student_id: studentId.value },
         });
         teamState = model.team_state;
         syncTeamServerClock();
@@ -562,9 +562,9 @@ function renderLogin(event, notice = "") {
     },
   }, [
     h("h2", {}, "队长登录"),
-    h("p", { class: "panel-lede" }, "使用报名表中的学号与手机号匹配队伍；微信和浏览器可同时登录并同步状态。比赛期间仍建议只由队长统一提交。"),
+    h("p", { class: "panel-lede" }, "使用报名表中的队长姓名与学号匹配队伍；微信和浏览器可同时登录并同步状态。比赛期间仍建议只由队长统一提交。"),
+    h("label", { class: "field" }, [h("span", {}, "队长姓名"), captainName]),
     h("label", { class: "field" }, [h("span", {}, "队长学号"), studentId]),
-    h("label", { class: "field" }, [h("span", {}, "报名手机号"), phone]),
     submit,
     message,
   ]);
@@ -572,13 +572,13 @@ function renderLogin(event, notice = "") {
     h("section", { class: "entry-hero" }, [
       h("p", { class: "entry-eyebrow" }, event.subtitle),
       h("h1", {}, event.title),
-      h("p", { class: "entry-subtitle" }, "循着九处燕园印记，遇见身穿系衫的神秘来客，把社羲的一天重新拼回完整。"),
+      h("p", { class: "entry-subtitle" }, "触摸九处燕园印记，遇见神秘游戏和神秘来客，解锁一场智力与体力的较量。"),
       h("img", { class: "entry-mascot", src: "/static/assets/mascot-sheep.png", alt: "社会学系吉祥物社羲" }),
     ]),
     form,
     h("footer", { class: "entry-meta" }, [
-      h("span", {}, event.location || "北京大学本部"),
-      h("a", { href: "/results" }, model?.results_published ? "查看赛后榜单" : "9月6日 · 9:00—12:00"),
+      h("span", {}, event.location || "北京大学社会学系"),
+      h("a", { href: "/results" }, model?.results_published ? "查看赛后榜单" : "9月5日 · 9:00—12:00"),
     ]),
   ]);
 }
@@ -618,7 +618,7 @@ function renderRoleLogin(kind, notice = "") {
       }
     },
   }, [
-    h("div", { class: "role-seal" }, isAdmin ? "控" : "岗"),
+    h("div", { class: "role-seal" }, isAdmin ? "控" : "审"),
     h("h1", {}, title),
     h("p", { class: "panel-lede" }, isAdmin ? "实时查看全场进度、补录与发布成绩。" : "线上工作人员端仅用于合照审核，所有操作都会留痕。"),
     h("label", { class: "field" }, [h("span", {}, "昵称"), nickname]),
@@ -716,8 +716,8 @@ function renderTestDashboard() {
       startButton.addEventListener("click", () => enterTestTeam(team.team_code, true, startButton));
       return h("tr", {}, [
       h("td", {}, [h("strong", {}, team.team_code), h("small", {}, team.name)]),
+      h("td", {}, team.captain_name),
       h("td", {}, h("code", {}, team.captain_student_id)),
-      h("td", {}, h("code", {}, team.captain_phone)),
       h("td", {}, `${team.member_count}人`),
       h("td", {}, h("div", { class: "test-team-actions" }, [enterButton, startButton])),
       ]);
@@ -749,7 +749,7 @@ function renderTestDashboard() {
     ]),
     h("section", { class: "test-section" }, [
       h("div", { class: "test-section-head" }, [h("div", {}, [h("p", { class: "eyebrow" }, "DEMO TEAMS"), h("h2", {}, "演示队伍账号")]), h("span", {}, "只列出私有配置指定队伍")]),
-      h("div", { class: "table-scroll" }, h("table", { class: "admin-table test-table" }, [h("thead", {}, h("tr", {}, [h("th", {}, "队伍"), h("th", {}, "队长学号"), h("th", {}, "手机号"), h("th", {}, "成员"), h("th", {}, "快捷进入")])) , h("tbody", {}, teamRows)])),
+      h("div", { class: "table-scroll" }, h("table", { class: "admin-table test-table" }, [h("thead", {}, h("tr", {}, [h("th", {}, "队伍"), h("th", {}, "队长姓名"), h("th", {}, "队长学号"), h("th", {}, "成员"), h("th", {}, "快捷进入")])) , h("tbody", {}, teamRows)])),
     ]),
     h("section", { class: "test-section" }, [
       h("div", { class: "test-section-head" }, [h("div", {}, [h("p", { class: "eyebrow" }, "REVIEW ROLE"), h("h2", {}, "审核测试凭据")]), h("span", {}, "不提供游戏/NPC线上岗位码")]),
@@ -1061,10 +1061,10 @@ function globalAnswerCooldownNotice() {
       h("p", {
         dataset: {
           cooldownUntil: String(cooldown.until),
-          cooldownLivePrefix: "所有观察题、排序题和彩蛋暂时锁定，",
+          cooldownLivePrefix: "所有题目暂时锁定，",
           cooldownLiveSuffix: "秒后自动恢复。",
         },
-      }, `所有观察题、排序题和彩蛋暂时锁定，${cooldown.remaining}秒后自动恢复。`),
+      }, `所有题目暂时锁定，${cooldown.remaining}秒后自动恢复。`),
     ]),
   ]);
 }
@@ -1125,7 +1125,7 @@ function renderQuestionImages(images) {
     const loadStatus = h("span", { class: "question-image-load-status", role: "status" }, "正在载入题图…");
     const img = h("img", {
       src: image.src,
-      alt: image.alt,
+      alt: image.alt || "",
       loading: "lazy",
       decoding: "async",
       onload: () => {
@@ -1141,7 +1141,7 @@ function renderQuestionImages(images) {
     const button = h("button", {
       class: `question-image-button fit-${image.fit === "cover" ? "cover" : "contain"}`,
       type: "button",
-      "aria-label": `查看题图大图：${image.alt}`,
+      "aria-label": image.alt ? `查看题图大图：${image.alt}` : "查看题图大图",
       onclick: () => openQuestionImage(images, index),
     }, [img, loadStatus, h("span", { class: "question-image-zoom-hint", "aria-hidden": "true" }, "⌕ 查看大图")]);
     return h("figure", { class: "question-image" }, [
@@ -1152,7 +1152,7 @@ function renderQuestionImages(images) {
 }
 
 function openQuestionImage(images, startIndex = 0) {
-  const gallery = images.filter((image) => image?.src && image?.alt);
+  const gallery = images.filter((image) => image?.src);
   if (!gallery.length) return;
   let currentIndex = Math.min(Math.max(startIndex, 0), gallery.length - 1);
   let zoomStep = 0;
@@ -1256,7 +1256,7 @@ function openQuestionImage(images, startIndex = 0) {
     zoomStep = zoomLevels.reduce((best, level, index) => (
       Math.abs(level - initialZoom) < Math.abs(zoomLevels[best] - initialZoom) ? index : best
     ), 0);
-    fullImage.alt = image.alt;
+    fullImage.alt = image.alt || "";
     fullImage.onload = () => {
       stage.scrollTo(0, 0);
       applyZoom(false);
@@ -1385,7 +1385,7 @@ function checkpointCard(item) {
       h("span", { class: `status-chip ${status}` }, label),
     ]),
     h("p", { class: "location-hint" }, item.location_hint),
-    h("div", { class: "prompt-box" }, [h("span", {}, "观察题"), h("p", {}, item.prompt)]),
+    h("div", { class: "prompt-box" }, h("p", {}, item.prompt)),
     renderQuestionImages(item.images),
   ];
 
@@ -1480,7 +1480,7 @@ function checkpointCard(item) {
           upload.textContent = item.photo_status === "rejected" ? "重新上传全队合照" : "上传全队合照";
         }
       },
-    }, [fileInput, upload, h("p", { class: "photo-hint" }, "请确保点位可辨、全员入镜、画面清晰。原图会自动压缩并移除定位信息。")]);
+    }, [fileInput, upload, h("p", { class: "photo-hint" }, "请确保点位可辨、全员入镜、画面清晰。")]);
     content.push(photoForm);
   }
 
@@ -1497,11 +1497,14 @@ function checkpointCard(item) {
     content.push(h("div", { class: "review-state approved" }, [h("span", {}, "✓"), h("strong", {}, `双重核验通过 · +${item.points_awarded}分`)]));
   }
   if (item.kind === "hidden" && ["pending", "rejected"].includes(item.photo_status) && canAct) {
-    content.push(h("button", {
-      class: "abandon-point-btn",
-      type: "button",
-      onclick: () => abandonCheckpoint(item),
-    }, "不等待此选做点，放弃本次积分"));
+    content.push(h("div", { class: "abandon-choice" }, [
+      h("p", {}, "你们也可以选择……"),
+      h("button", {
+        class: "abandon-point-btn",
+        type: "button",
+        onclick: () => abandonCheckpoint(item),
+      }, "不等待此选做点，放弃本次积分"),
+    ]));
   }
   if (item.abandoned) {
     content.push(h("p", { class: "abandoned-note" }, "此隐藏点已放弃，不阻塞终点；仍可重新上传合照恢复挑战。"));
@@ -1566,8 +1569,7 @@ function renderCheckpoints() {
       h("div", { class: "checkpoint-priority-head" }, [
         h("span", { "aria-hidden": "true" }, "↻"),
         h("div", {}, [
-          h("strong", {}, "需要补拍 · 已为你置顶"),
-          h("p", {}, "重新上传合照后，这个点位会回到原来的位置。"),
+          h("strong", {}, "补拍 清单"),
         ]),
       ]),
       checkpointCard(priority),
@@ -1605,7 +1607,7 @@ function renderStory() {
     ? h("section", { class: "bonus-panel collection-panel" }, [
         h("div", { class: "bonus-title" }, [
           h("span", {}, `${cards.length}/6`),
-          h("div", {}, [h("h3", {}, "已收集的社羲日记"), h("p", {}, "每在一个必过点上传合照，就会在这里多一段。")]),
+          h("div", {}, h("h3", {}, "已收集的社羲日记")),
         ]),
         cards.length
           ? h("div", { class: "story-grid" }, cards.map((card) => h("article", { class: "story-card collected" }, [
@@ -1686,7 +1688,7 @@ function renderStory() {
     }),
   }, answerCooldown.remaining ? `${answerCooldown.remaining}秒后再试` : "提交彩蛋");
   const easterPanel = easterState.unlocked ? h("section", { class: `bonus-panel brass ${easterState.completed ? "complete" : ""}` }, [
-    h("div", { class: "bonus-title" }, [h("span", {}, "+1"), h("div", {}, [h("h3", {}, "剧情里还藏着一句话"), h("p", {}, "留意六段文字的开头，也许社羲留下了彩蛋。")])]),
+    h("div", { class: "bonus-title" }, [h("span", {}, "+1"), h("div", {}, h("h3", {}, "剧情里还藏着一句话"))]),
     easterState.completed
       ? h("p", { class: "success-line" }, "✓ 彩蛋正确，已获得1分")
       : h("form", {
@@ -1724,7 +1726,7 @@ function renderStory() {
   ]) : null;
 
   return h("section", { class: "team-section" }, [
-    sectionHead("燕园拾迹", "社羲的一天", "合照上传成功后，剧情会收入这里；进入审核队列即可阅读，无需等待审核通过。"),
+    sectionHead("燕园拾迹", "社羲的一天", "合照上传成功后，剧情会收入这里。"),
     orderPanel,
     easterPanel,
   ]);
@@ -1779,7 +1781,7 @@ function activityTodoCard(item) {
       h("p", { class: "checkpoint-id" }, item.kind === "npc" ? "神秘来客" : "定点游戏"),
       h("h3", {}, item.title),
       h("p", {}, item.location),
-      h("small", {}, item.success_label),
+      item.success_label ? h("small", {}, item.success_label) : null,
     ]),
     h("div", { class: "activity-action" }, [
       toggle,
@@ -1849,13 +1851,14 @@ function renderFinish() {
               h("a", { href: "/results" }, "查看完整公开榜单 →"),
             ])
           : h("p", { class: "result-wait" }, "排名将在总控核验并发布后显示。"),
-        h("p", {}, `停表时间 ${formatTime(run.finished_at, true)}`),
+        h("p", { class: "finish-time" }, `停表时间 ${formatTime(run.finished_at, true)}`),
+        h("p", { class: "finish-signature" }, "lynn & wishingcat"),
       ]),
     ]);
   }
   const blockers = teamState.finish.blockers;
   return h("section", { class: "team-section" }, [
-    sectionHead("返回集合点", "终点检查", "全部必过点双通过后，扫描现场终点二维码才能停表。剧情加分、游戏和NPC均不阻塞完赛。"),
+      sectionHead("返回集合点", "终点检查", "全部照片审核通过后，扫描现场终点二维码才能停表。你也可以完成必过点位后放弃隐藏点位，直接停表。"),
     h("article", { class: `finish-panel ${teamState.finish.allowed ? "ready" : "blocked"}` }, [
       h("div", { class: "finish-symbol" }, teamState.finish.allowed ? "✓" : blockers.length),
       h("h2", {}, teamState.finish.allowed ? "已具备停表条件" : "还有项目需要处理"),
@@ -1867,14 +1870,14 @@ function renderFinish() {
     ]),
     h("article", { class: "paper-fallback" }, [
       h("strong", {}, "带好盖章手册"),
-      h("p", {}, "游戏和 NPC 项目统一以纸质盖章为准；到达终点后由总控核对项目、分数与工作人员签名，再补录进最终成绩。"),
+      h("p", {}, "游戏和 NPC 项目以纸质盖章为准；到达终点后由工作人员统分。"),
     ]),
   ]);
 }
 
 function renderReadyState() {
   return h("section", { class: "team-section" }, [
-    sectionHead("队伍已匹配", teamState.team.name, "全员到齐并听完规则后，由队长扫描集合点的起点二维码。服务器时间将作为正式起跑时间。"),
+    sectionHead("队伍已匹配", teamState.team.name, "全员到齐并听完规则后，由队长扫描集合点的起点二维码。扫码成功后服务器自动记录出发时间。"),
     h("article", { class: "ready-card" }, [
       h("span", { class: "ready-rings" }, "◎"),
       h("h2", {}, "等待扫描起点码"),
@@ -1886,12 +1889,20 @@ function renderReadyState() {
       ]),
     ]),
     h("aside", { class: "paper-fallback" }, [
-      h("strong", {}, "建议由队长统一提交"),
-      h("p", {}, "同一队伍可以在微信和浏览器同时登录，但为避免重复答题、选错照片或多人修改同一待办，比赛期间建议只由队长操作提交，其他成员协助观察和提醒。"),
+      h("strong", {}, "为确保信息同步，比赛期间建议只由队长操作网页和提交答案，其他成员协助观察和提醒。"),
     ]),
     h("article", { class: "npc-callout compact" }, [
       h("img", { src: "/static/assets/mascot-sheep.png", alt: "社羲" }),
-      h("div", {}, [h("p", { class: "eyebrow" }, "今天的神秘来客"), h("p", {}, "认准系衫，先问“这里有社会吗？”，听到“有人就有！”才算找对。")]),
+      h("div", {}, [
+        h("p", { class: "eyebrow" }, "今天的神秘来客"),
+        h("p", {}, [
+          "TA 身穿系衫，",
+          h("br"),
+          "当你问出“这里有社会吗？”，",
+          h("br"),
+          "TA 就会回答“有人就有！”",
+        ]),
+      ]),
     ]),
   ]);
 }
@@ -2496,7 +2507,7 @@ function renderAdmin({ animate = true, preserveScroll = false } = {}) {
       renderArchiveCandidates(model.archive_photos || []),
     ]),
     h("section", { class: "admin-tools-grid" }, [
-      adminUploadForm("导入分组表", "活动开始前导入；已有队伍开跑后会自动锁定。", "/api/admin/teams/import"),
+      adminUploadForm("导入分组表", "活动开始前导入，members 列第一位须为队长姓名；已有队伍开跑后会自动锁定。", "/api/admin/teams/import"),
       adminUploadForm("导入赛后追认", "列为 team_code、member_name、consent。", "/api/admin/consents/import"),
       h("form", {
         class: "admin-tool",

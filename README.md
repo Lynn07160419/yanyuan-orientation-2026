@@ -43,7 +43,7 @@ cp config/event.example.json config/event.local.json
 - `config/event.test.json`：只用于自动化测试和并发演练，所有答案与口令均为虚构值。
 - `data/orientation-2026.sqlite3`：SQLite WAL 数据库，不提交。
 - `data/uploads/`：受保护照片，不位于公开静态目录。
-- `examples/teams-demo.csv`：分组表格式示例，成员用 `|` 分隔。
+- `examples/teams-demo.csv`：分组表格式示例，成员用 `|` 分隔，第一位为队长姓名；玩家以队长姓名和队长学号登录。
 - `examples/consents-demo.csv`：赛后成员追认格式示例。
 
 真实分组表、手机号、学号、照片、`.env` 和本地配置均已被忽略。公开榜单只返回队名、完成状态、总分和用时。
@@ -55,13 +55,12 @@ cp config/event.example.json config/event.local.json
 ```json
 "images": [{
   "src": "/static/assets/questions/m6-cai-yuanpei-clue-original.jpg",
-  "alt": "蔡元培像点位附近的示意拍摄位置",
-  "caption": "请站到图示位置，再观察身后的牌子 · 点击查看大图",
+  "caption": "地点示意图 · 请查看大图",
   "fit": "contain"
 }]
 ```
 
-`fit` 可填写 `contain`（完整显示，适合线索图）或 `cover`（裁切铺满）。服务启动时会拒绝远程地址、目录越界、缺少 `alt` 或不存在的题图文件，避免现场出现失效图和外部网络依赖。
+`alt` 为可选的读屏替代文字；不填写时图片按装饰图处理。`fit` 可填写 `contain`（完整显示，适合线索图）或 `cover`（裁切铺满）。服务启动时会拒绝远程地址、目录越界或不存在的题图文件，避免现场出现失效图和外部网络依赖。
 
 ## 常用命令
 

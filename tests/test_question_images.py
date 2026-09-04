@@ -18,7 +18,7 @@ def test_checkpoint_images_are_public_without_answers(app):
     assert checkpoints["M2"]["images"] == [
         {
             "src": "/static/assets/questions/m2-ciji-temple-original.jpg",
-            "alt": "慈济寺山门的正面照片",
+            "alt": "",
             "caption": "地点示意图 · 点击查看大图",
             "fit": "contain",
         }
@@ -69,7 +69,7 @@ def test_all_configured_question_images_use_high_resolution_originals(settings):
     [
         ({"src": "https://example.com/question.jpg", "alt": "远程图"}, "必须位于"),
         ({"src": "/static/assets/questions/../mascot-sheep.png", "alt": "越界图"}, "路径越界"),
-        ({"src": "/static/assets/questions/m2-ciji-temple-original.jpg", "alt": ""}, "必须填写 alt"),
+        ({"src": "/static/assets/questions/m2-ciji-temple-original.jpg", "alt": 42}, "alt 必须是文字"),
         ({"src": "/static/assets/questions/not-found.jpeg", "alt": "缺失图"}, "文件不存在"),
     ],
 )

@@ -39,6 +39,8 @@ def test_test_channel_requires_its_own_code_and_limits_permissions(app):
     assert any(role["code"] == "pytest-reviewer-code" for role in payload["test_dashboard"]["staff_roles"])
     assert all(role["kind"] == "reviewer" for role in payload["test_dashboard"]["staff_roles"])
     assert all("station_scan_url" not in team for team in payload["test_dashboard"]["teams"])
+    assert payload["test_dashboard"]["teams"][0]["captain_name"] == "张三"
+    assert all("captain_phone" not in team for team in payload["test_dashboard"]["teams"])
     assert "answer" not in json.dumps(payload["test_dashboard"], ensure_ascii=False)
     assert "pytest-admin" not in json.dumps(payload["test_dashboard"], ensure_ascii=False)
 

@@ -60,8 +60,11 @@ def settings(app):
     return app.config["SETTINGS"]
 
 
-def login_team(client, student: str = "2600000001", phone: str = "13800138001") -> dict:
-    response = client.post("/api/team/login", json={"student_id": student, "phone": phone})
+def login_team(client, student: str = "2600000001", captain_name: str = "张三") -> dict:
+    response = client.post(
+        "/api/team/login",
+        json={"student_id": student, "captain_name": captain_name},
+    )
     assert response.status_code == 200, response.get_json()
     return response.get_json()
 

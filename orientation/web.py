@@ -107,19 +107,20 @@ def create_app(test_config: dict | None = None) -> Flask:
             placeholders = ",".join("?" for _ in configured_codes)
             rows = con.execute(
                 f"""
-                SELECT team_code, name, captain_student_id, captain_phone, members_json
+                SELECT team_code, name, captain_student_id, members_json
                 FROM teams WHERE team_code IN ({placeholders}) ORDER BY team_code
                 """,
                 configured_codes,
             ).fetchall()
             for row in rows:
+                members = json.loads(row["members_json"])
                 teams.append(
                     {
                         "team_code": row["team_code"],
                         "name": row["name"],
+                        "captain_name": members[0] if members else "",
                         "captain_student_id": row["captain_student_id"],
-                        "captain_phone": row["captain_phone"],
-                        "member_count": len(json.loads(row["members_json"])),
+                        "member_count": len(members),
                     }
                 )
         run_counts = {
@@ -462,18 +463,29 @@ def create_app(test_config: dict | None = None) -> Flask:
     @app.post("/api/team/login")
     def team_login():
         data = body()
+        captain_name = str(data.get("captain_name") or "").strip()[:32]
         student_id = normalize_digits(data.get("student_id"))
+        # Keep the old API payload usable for already-open test pages while the
+        # player UI moves to captain name + student ID.
         phone = normalize_digits(data.get("phone"))
-        if not student_id or not phone:
-            raise GameError("请输入报名时填写的队长学号和手机号。")
+        if not student_id or (not captain_name and not phone):
+            raise GameError("请输入报名时填写的队长姓名和学号。")
         attempt_key = f"team:{request.remote_addr}:{student_id}"
         with transaction(settings, immediate=True) as con:
             if login_rate_limited(con, attempt_key, int(settings.data["security"].get("max_login_attempts", 8))):
                 raise GameError("登录尝试过多，请15分钟后再试或联系工作人员。", 429)
-            team = con.execute(
-                "SELECT * FROM teams WHERE captain_student_id = ? AND captain_phone = ?",
-                (student_id, phone),
+            candidate = con.execute(
+                "SELECT * FROM teams WHERE captain_student_id = ?",
+                (student_id,),
             ).fetchone()
+            team = None
+            if candidate:
+                members = json.loads(candidate["members_json"])
+                expected_name = str(members[0]).strip() if members else ""
+                name_matches = bool(captain_name) and captain_name == expected_name
+                legacy_phone_matches = bool(phone) and phone == candidate["captain_phone"]
+                if name_matches or legacy_phone_matches:
+                    team = candidate
             record_login_attempt(con, attempt_key, bool(team))
             if not team:
                 raise GameError("没有匹配到队伍，请核对报名信息或联系总控。", 401)

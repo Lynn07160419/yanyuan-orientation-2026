@@ -3,6 +3,23 @@ from __future__ import annotations
 from conftest import login_staff, login_team
 
 
+def test_team_login_matches_captain_name_and_student_id(app):
+    client = app.test_client()
+
+    matched = client.post(
+        "/api/team/login",
+        json={"captain_name": "张三", "student_id": "2600000001"},
+    )
+    assert matched.status_code == 200
+    assert matched.get_json()["team_state"]["team"]["code"] == "Y01"
+
+    wrong_name = app.test_client().post(
+        "/api/team/login",
+        json={"captain_name": "李四", "student_id": "2600000001"},
+    )
+    assert wrong_name.status_code == 401
+
+
 def test_team_and_staff_sessions_coexist_in_one_browser(app):
     client = app.test_client()
 

@@ -50,7 +50,7 @@ def public_content_images(item: dict[str, Any]) -> list[dict[str, str]]:
     return [
         {
             "src": str(image["src"]),
-            "alt": str(image["alt"]),
+            "alt": str(image.get("alt") or ""),
             "caption": str(image.get("caption") or ""),
             "fit": str(image.get("fit") or "contain"),
         }
@@ -68,13 +68,13 @@ def _validate_content_images(item: dict[str, Any], label: str) -> None:
         if not isinstance(image, dict):
             raise RuntimeError(f"{label} 的第 {index} 张题图配置必须是对象。")
         src = image.get("src")
-        alt = image.get("alt")
         if not isinstance(src, str) or not src.startswith(QUESTION_ASSET_URL_PREFIX):
             raise RuntimeError(
                 f"{label} 的第 {index} 张题图必须位于 {QUESTION_ASSET_URL_PREFIX}。"
             )
-        if not isinstance(alt, str) or not alt.strip():
-            raise RuntimeError(f"{label} 的第 {index} 张题图必须填写 alt 文字。")
+        alt = image.get("alt", "")
+        if not isinstance(alt, str):
+            raise RuntimeError(f"{label} 的第 {index} 张题图 alt 必须是文字。")
         caption = image.get("caption", "")
         if not isinstance(caption, str):
             raise RuntimeError(f"{label} 的第 {index} 张题图 caption 必须是文字。")
